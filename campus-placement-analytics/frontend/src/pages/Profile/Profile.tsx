@@ -7,6 +7,7 @@ import { CloudUpload as CloudUploadIcon, Save as SaveIcon, Edit as EditIcon } fr
 import api from '../../services/api';
 
 interface ProfileData {
+  student_id?: number;
   name: string; roll_number: string; department: string; batch_year: string;
   cgpa: string; tenth_percentage: string; twelfth_percentage: string; backlogs: number;
 }
@@ -15,6 +16,7 @@ const Profile: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [prediction, setPrediction] = useState<{ placement_probability: number, salary_range: string } | null>(null);
   const [profile, setProfile] = useState<ProfileData>({
     name: '', roll_number: '', department: '', batch_year: '',
     cgpa: '', tenth_percentage: '', twelfth_percentage: '', backlogs: 0,
@@ -27,6 +29,14 @@ const Profile: React.FC = () => {
     try {
       const res = await api.get('/students/profile');
       setProfile(res.data);
+      if (res.data.student_id) {
+        try {
+          const predRes = await api.get(`/predictions/student/${res.data.student_id}`);
+          setPrediction(predRes.data);
+        } catch (e) {
+          console.error("Prediction fetch failed", e);
+        }
+      }
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
   };
@@ -91,6 +101,24 @@ const Profile: React.FC = () => {
                 onClick={handleSave} disabled={saving} size="large">Save Changes</Button>
             </Box>
           </Paper>
+
+          {prediction && (
+            <Paper elevation={0} sx={{ p: 4, mt: 4, borderRadius: 2, border: '1px solid #e0e0e0', bgcolor: 'primary.main', color: 'primary.contrastText' }}>
+              <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
+                AI Placement Insights
+              </Typography>
+              <Grid container spacing={2}>
+                <Grid item xs={6}>
+                  <Typography variant="subtitle2" sx={{ opacity: 0.8 }}>Placement Probability</Typography>
+                  <Typography variant="h4" sx={{ fontWeight: 'bold' }}>{prediction.placement_probability}%</Typography>
+                </Grid>
+                <Grid item xs={6}>
+                  <Typography variant="subtitle2" sx={{ opacity: 0.8 }}>Expected Salary Range</Typography>
+                  <Typography variant="h4" sx={{ fontWeight: 'bold' }}>{prediction.salary_range}</Typography>
+                </Grid>
+              </Grid>
+            </Paper>
+          )}
         </Grid>
       </Grid>
     </Box>

@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Typography, Box, Grid, Card, CardContent, Avatar, Button, Chip, CircularProgress
+  Typography, Box, Grid, Card, CardContent, Avatar, Button, Chip, CircularProgress, TextField, InputAdornment
 } from '@mui/material';
-import { Language as WebIcon, Business as BusinessIcon } from '@mui/icons-material';
+import { Language as WebIcon, Business as BusinessIcon, Search as SearchIcon } from '@mui/icons-material';
 import api from '../../services/api';
 
 const Companies: React.FC = () => {
   const [companies, setCompanies] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     setLoading(true);
@@ -16,14 +17,27 @@ const Companies: React.FC = () => {
 
   const tierColor = (tier: string) => tier === 'tier1' ? 'error' : tier === 'tier2' ? 'warning' : 'info';
 
+  const filtered = companies.filter(c => 
+    c.name?.toLowerCase().includes(search.toLowerCase()) || 
+    c.industry?.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <Box>
-      <Typography variant="h4" sx={{ mb: 4, fontWeight: 'bold' }}>Partner Companies</Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+        <Typography variant="h4" sx={{ fontWeight: 'bold' }}>Partner Companies</Typography>
+        <TextField size="small" placeholder="Search companies or industry…" value={search} onChange={e => setSearch(e.target.value)}
+          sx={{ width: 280, bgcolor: 'white' }}
+          InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon color="action" /></InputAdornment> }} />
+      </Box>
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}><CircularProgress /></Box>
       ) : (
         <Grid container spacing={3}>
-          {companies.map(c => (
+          {filtered.length === 0 && (
+            <Grid item xs={12}><Typography align="center" color="text.secondary">No companies found.</Typography></Grid>
+          )}
+          {filtered.map(c => (
             <Grid item xs={12} sm={6} md={4} key={c.company_id}>
               <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid #e0e0e0', textAlign: 'center', p: 2 }}>
                 <Avatar sx={{ width: 80, height: 80, mx: 'auto', mb: 2, bgcolor: 'secondary.light' }}>

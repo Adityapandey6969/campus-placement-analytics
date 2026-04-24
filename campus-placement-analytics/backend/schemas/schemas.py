@@ -1,5 +1,5 @@
 from flask_marshmallow import Marshmallow
-from models.models import User, Student, Company, JobPosting, Application
+from models.models import User, Student, Company, JobPosting, Application, Notification
 
 ma = Marshmallow()
 
@@ -26,4 +26,9 @@ class JobPostingSchema(ma.SQLAlchemyAutoSchema):
 class ApplicationSchema(ma.SQLAlchemyAutoSchema):
     class Meta:
         model = Application
+        load_instance = True
+
+class NotificationSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = Notification
         load_instance = True

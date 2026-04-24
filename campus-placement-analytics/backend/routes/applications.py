@@ -45,3 +45,27 @@ def apply_job():
     db.session.add(new_app)
     db.session.commit()
     return jsonify(app_schema.dump(new_app)), 201
+
+@app_bp.route('/<int:id>/status', methods=['PUT'])
+@jwt_required()
+def update_status(id):
+    from models.models import Notification, User
+    user_id = get_jwt_identity()
+    user = User.query.get(user_id)
+    if user.role != 'placement_officer':
+        return jsonify({'message': 'Unauthorized'}), 403
+    data = request.get_json()
+    application = Application.query.get(id)
+    if not application:
+        return jsonify({'message': 'Application not found'}), 404
+    application.status = data.get('status', application.status)
+    # Create Notification
+    student = Student.query.get(application.student_id)
+    if student:
+        job = JobPosting.query.get(application.job_id)
+        msg = f'Your application for {job.role} has been updated to {application.status}'
+        notif = Notification(user_id=student.user_id, message=msg)
+        db.session.add(notif)
+    db.session.commit()
+    return jsonify(app_schema.dump(application)), 200
+

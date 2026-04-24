@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_DATABASE: campus_placement
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root_password}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+
+  backend:
+    build: ./backend
+    restart: always
+    environment:
+      - DATABASE_URL=mysql+mysqlconnector://root:${DB_PASSWORD:-root_password}@db/campus_placement
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-super-secret-key-prod}
+      - FLASK_ENV=production
+    depends_on:
+      - db
+
+  ml:
+    build: ./ml
+    restart: always
+    environment:
+      - FLASK_ENV=production
+
+  frontend:
+    build: ./frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

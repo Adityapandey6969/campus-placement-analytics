@@ -11,7 +11,7 @@ import {
   CircularProgress,
   MenuItem
 } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import axios from 'axios';
 
 const Register: React.FC = () => {
@@ -127,7 +127,7 @@ const Register: React.FC = () => {
               {loading ? <CircularProgress size={24} /> : 'Sign Up'}
             </Button>
             <Box sx={{ textAlign: 'center' }}>
-              <Link href="/login" variant="body2">
+              <Link component={RouterLink} to="/login" variant="body2">
                 {"Already have an account? Sign In"}
               </Link>
             </Box>

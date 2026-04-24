@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Typography, Box, Grid, Card, CardContent, CardActions, Button,
-  Chip, TextField, InputAdornment, CircularProgress, Divider
+  Chip, TextField, InputAdornment, CircularProgress, Divider, MenuItem, Select
 } from '@mui/material';
 import { Search as SearchIcon, Business as BusinessIcon, Payments as SalaryIcon } from '@mui/icons-material';
 import api from '../../services/api';
@@ -10,21 +10,38 @@ const Jobs: React.FC = () => {
   const [jobs, setJobs] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   useEffect(() => {
     setLoading(true);
     api.get('/jobs/').then(r => setJobs(r.data)).catch(console.error).finally(() => setLoading(false));
   }, []);
 
-  const filtered = jobs.filter(j => j.role?.toLowerCase().includes(search.toLowerCase()));
+  const filtered = jobs.filter(j => {
+    const matchSearch = j.role?.toLowerCase().includes(search.toLowerCase());
+    const matchStatus = statusFilter === 'all' || j.status === statusFilter;
+    return matchSearch && matchStatus;
+  });
 
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Typography variant="h4" sx={{ fontWeight: 'bold' }}>Available Jobs</Typography>
-        <TextField size="small" placeholder="Search roles…" value={search} onChange={e => setSearch(e.target.value)}
-          sx={{ width: 280, bgcolor: 'white' }}
-          InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon color="action" /></InputAdornment> }} />
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          <TextField size="small" placeholder="Search roles…" value={search} onChange={e => setSearch(e.target.value)}
+            sx={{ width: 280, bgcolor: 'white' }}
+            InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon color="action" /></InputAdornment> }} />
+          <Select
+            size="small"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            sx={{ width: 150, bgcolor: 'white' }}
+          >
+            <MenuItem value="all">All Statuses</MenuItem>
+            <MenuItem value="open">Open</MenuItem>
+            <MenuItem value="closed">Closed</MenuItem>
+          </Select>
+        </Box>
       </Box>
 
       {loading ? (

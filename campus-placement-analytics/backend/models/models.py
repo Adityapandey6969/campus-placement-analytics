@@ -54,3 +54,11 @@ class Application(db.Model):
     job_id = db.Column(db.Integer, db.ForeignKey('job_postings.job_id', ondelete='CASCADE'))
     status = db.Column(Enum('applied', 'shortlisted', 'interview', 'offered', 'rejected'), default='applied')
     applied_date = db.Column(db.DateTime, default=datetime.utcnow)
+
+class Notification(db.Model):
+    __tablename__ = 'notifications'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.user_id', ondelete='CASCADE'))
+    message = db.Column(db.String(500), nullable=False)
+    is_read = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)

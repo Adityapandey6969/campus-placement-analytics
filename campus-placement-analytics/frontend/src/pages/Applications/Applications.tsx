@@ -38,8 +38,9 @@ const Applications: React.FC = () => {
     switch (status) {
       case 'applied': return 'info';
       case 'shortlisted': return 'warning';
+      case 'interview': return 'secondary';
+      case 'offered': return 'success';
       case 'rejected': return 'error';
-      case 'selected': return 'success';
       default: return 'default';
     }
   };
@@ -67,7 +68,7 @@ const Applications: React.FC = () => {
               {apps.length > 0 ? apps.map((app) => (
                 <TableRow key={app.application_id} hover>
                   <TableCell>{app.job_id}</TableCell>
-                  <TableCell>{new Date(app.applied_at).toLocaleDateString()}</TableCell>
+                  <TableCell>{new Date(app.applied_date).toLocaleDateString()}</TableCell>
                   <TableCell>
                     <Chip 
                       label={app.status.toUpperCase()} 

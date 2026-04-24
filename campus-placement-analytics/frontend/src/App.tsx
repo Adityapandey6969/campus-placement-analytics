@@ -7,6 +7,7 @@ import Profile from './pages/Profile/Profile'
 import Jobs from './pages/Jobs/Jobs'
 import Companies from './pages/Companies/Companies'
 import Applications from './pages/Applications/Applications'
+import Analytics from './pages/Analytics/Analytics'
 import DashboardLayout from './components/Layout/DashboardLayout'
 import { RootState } from './store'
 import './App.css'
@@ -81,6 +82,18 @@ function App() {
               isAuthenticated ? (
                 <DashboardLayout>
                   <Applications />
+                </DashboardLayout>
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            } 
+          />
+          <Route 
+            path="/analytics" 
+            element={
+              isAuthenticated ? (
+                <DashboardLayout>
+                  <Analytics />
                 </DashboardLayout>
               ) : (
                 <Navigate to="/login" replace />

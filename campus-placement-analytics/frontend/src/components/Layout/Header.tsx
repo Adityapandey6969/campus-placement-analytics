@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   AppBar, 
   Toolbar, 
@@ -7,18 +7,56 @@ import {
   Avatar, 
   Box,
   Badge,
-  Tooltip
+  Tooltip,
+  Menu,
+  MenuItem
 } from '@mui/material';
 import { 
   Notifications as NotificationsIcon, 
-  Settings as SettingsIcon,
-  Menu as MenuIcon
+  Settings as SettingsIcon
 } from '@mui/icons-material';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
+import api from '../../services/api';
 
 const Header: React.FC = () => {
   const { user } = useSelector((state: RootState) => state.auth);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+  useEffect(() => {
+    if (user) {
+      fetchNotifications();
+    }
+  }, [user]);
+
+  const fetchNotifications = async () => {
+    try {
+      const res = await api.get('/notifications');
+      setNotifications(res.data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const markRead = async (id: number) => {
+    try {
+      await api.put(`/notifications/${id}/read`);
+      setNotifications(notifications.map(n => n.id === id ? { ...n, is_read: true } : n));
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const unreadCount = notifications.filter(n => !n.is_read).length;
 
   return (
     <AppBar 
@@ -37,12 +75,38 @@ const Header: React.FC = () => {
         <Box sx={{ flexGrow: 1 }} />
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Tooltip title="Notifications">
-            <IconButton color="inherit">
-              <Badge badgeContent={4} color="error">
+            <IconButton color="inherit" onClick={handleOpen}>
+              <Badge badgeContent={unreadCount} color="error">
                 <NotificationsIcon />
               </Badge>
             </IconButton>
           </Tooltip>
+          <Menu
+            anchorEl={anchorEl}
+            open={Boolean(anchorEl)}
+            onClose={handleClose}
+            PaperProps={{ style: { maxHeight: 300, width: '300px' } }}
+          >
+            {notifications.length === 0 ? (
+              <MenuItem>No notifications</MenuItem>
+            ) : (
+              notifications.map((notif: any) => (
+                <MenuItem 
+                  key={notif.id} 
+                  onClick={() => markRead(notif.id)}
+                  sx={{ 
+                    whiteSpace: 'normal', 
+                    bgcolor: notif.is_read ? 'transparent' : 'rgba(25, 118, 210, 0.08)',
+                    borderBottom: '1px solid #f0f0f0'
+                  }}
+                >
+                  <Typography variant="body2" sx={{ fontWeight: notif.is_read ? 'normal' : 'bold' }}>
+                    {notif.message}
+                  </Typography>
+                </MenuItem>
+              ))
+            )}
+          </Menu>
           <Tooltip title="Settings">
             <IconButton color="inherit">
               <SettingsIcon />
